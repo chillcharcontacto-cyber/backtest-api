@@ -54,7 +54,7 @@ services:
       - key: EMS_MAX_NOTIONAL_USD
         value: "0"                # optional absolute ceiling; 0 = OFF (margin-fit governs)
       - key: EMS_STATE_PATH
-        value: /data/ems_live_state.json
+        sync: false               # live value set in dashboard; a new deploy needs a path under /data
       - key: HL_MASTER_ADDRESS
         sync: false               # set in dashboard
       - key: HL_AGENT_KEY
