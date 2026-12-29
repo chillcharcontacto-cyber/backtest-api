@@ -14,6 +14,8 @@ Environment:
   HL_TESTNET          true/false  default true
   EMS_DRY_RUN         true/false  default TRUE (safe — computes+logs, no orders)
   EMS_RISK_USD        float       default 20
+  EMS_LOW_AMMO_SHOTS  int         default 3    (warn when <= this many SLs of ammo left)
+  EMS_SL_COST_MULT    float       default 1.10 (cost per SL = risk_usd * this, fees buffer)
 
 Real env vars take precedence over .env (Render has no .env file).
 """
@@ -68,6 +70,8 @@ def build():
     min_notional = float(os.environ.get("EMS_HL_MIN_NOTIONAL", "10"))
     max_notional = float(os.environ.get("EMS_MAX_NOTIONAL_USD", "0"))    # 0 = off
     isolated     = _bool(os.environ.get("EMS_ISOLATED_MARGIN"), True)
+    low_ammo     = int(os.environ.get("EMS_LOW_AMMO_SHOTS", "3"))
+    sl_cost_mult = float(os.environ.get("EMS_SL_COST_MULT", "1.10"))
 
     cfg = LiveConfig(testnet=testnet, dry_run=dry_run, risk_usd=risk,
                      max_daily_loss_r=max_dd_r, max_daily_losses=max_dd_n,
@@ -76,14 +80,16 @@ def build():
                      margin_buffer_frac=buffer_frac, liq_safety_mult=liq_mult,
                      max_risk_band_pct=max_band, min_risk_pct=min_risk,
                      slippage=slippage, hl_min_notional_usd=min_notional,
-                     max_notional_usd=max_notional, isolated_margin=isolated)
+                     max_notional_usd=max_notional, isolated_margin=isolated,
+                     low_ammo_shots=low_ammo, sl_cost_mult=sl_cost_mult)
     store = PositionStore(cfg.state_path)
     broker = LiveBroker(cfg, address=master, secret_key=agent)
 
     print(f"[run] testnet={cfg.testnet} dry_run={cfg.dry_run} risk_usd={cfg.risk_usd} "
           f"strategy={cfg.strategy_name} h4={cfg.h4_ema_fast}/{cfg.h4_ema_slow} "
           f"auto-lev(max={cfg.max_leverage or 'coin'},buf={cfg.margin_buffer_frac},liqx={cfg.liq_safety_mult}) "
-          f"kill={cfg.max_daily_losses}losses/{cfg.max_daily_loss_r}R state={cfg.state_path} "
+          f"kill={cfg.max_daily_losses}losses/{cfg.max_daily_loss_r}R "
+          f"ammo<={cfg.low_ammo_shots}@x{cfg.sl_cost_mult} state={cfg.state_path} "
           f"agent={'yes' if agent else 'no (read-only)'}")
     return cfg, store, broker
 

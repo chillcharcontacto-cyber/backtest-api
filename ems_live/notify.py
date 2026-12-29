@@ -167,3 +167,31 @@ def fmt_inpos(t, h1_close, entry, sl, r_now, h1_e100) -> str:
             f"H1 close {h1_close:,.0f}\n"
             f"entry {entry:,.0f}  sl {sl:,.0f}  R now {r_now:+.2f}\n"
             f"exit if H1<EMA100 ({h1_e100:,.0f}) — {dist:+,.0f} away")
+
+
+# --------------------------------------------------------------------------- #
+#  "Shots left in the chamber" — how many more SLs the balance can absorb      #
+# --------------------------------------------------------------------------- #
+
+def shots_left(equity, risk_usd, mult) -> int:
+    """How many more full -1R losses the account can take before ~$0.
+
+    cost per SL = risk_usd * mult, where mult (>= 1) buffers fees + slippage
+    deviation on top of the clean 1R loss. Floored, never negative.
+    """
+    cost = risk_usd * mult
+    if equity is None or equity <= 0 or cost <= 0:
+        return 0
+    return int(equity // cost)
+
+
+def fmt_shots(shots, equity, cost_per_sl) -> str:
+    return (f"SHOTS LEFT IN THE CHAMBER: {shots}\n"
+            f"(${equity:,.0f} / ~${cost_per_sl:,.0f} per SL)")
+
+
+def fmt_low_ammo(shots, equity, cost_per_sl) -> str:
+    return (f"🔫 LOW AMMO — top up the account\n"
+            f"SHOTS LEFT IN THE CHAMBER: {shots}\n"
+            f"equity ${equity:,.0f} · ~${cost_per_sl:,.0f} per SL\n"
+            f"Add USDC so the bot can keep taking trades.")

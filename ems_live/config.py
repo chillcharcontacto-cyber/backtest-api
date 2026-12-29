@@ -51,6 +51,10 @@ class LiveConfig:
     max_daily_loss_r:   float = 0.0      # also halt if today's realized R <= -this (0 disables)
     dry_run:            bool  = True     # compute+log orders, DO NOT send (flip in Phase 3)
 
+    # --- capital / "shots left in the chamber" ammo warning ---
+    low_ammo_shots:     int   = 3        # warn when the account can take <= this many more SLs
+    sl_cost_mult:       float = 1.10     # est. cost per SL = risk_usd * this (fees/slippage buffer)
+
     # --- scheduler ---
     poll_buffer_sec:    int   = 15       # wait this long after bar close before fetching
     heartbeat_sec:      int   = 60       # liveness ping cadence between bars (hang detection)

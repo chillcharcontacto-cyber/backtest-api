@@ -230,7 +230,7 @@ def tick(cfg: LiveConfig, store: PositionStore, broker, log=print) -> PositionSt
     sig = check_entry_live(ctx, i, cfg, ctx.thirty_min)
     if sig is None:
         log("  flat — no entry signal")
-        _notify_status(cfg, ctx, i, m30, t, log)   # market follow-up while flat
+        _notify_status(cfg, ctx, i, m30, t, log, broker)   # market follow-up while flat
         return state
 
     result = _attempt_entry(cfg, store, broker, t, sig.anchor_time, sig.crossover_time,
@@ -527,6 +527,24 @@ def _halted(cfg: LiveConfig, today: str) -> bool:
 #  Telegram notifications                                                      #
 # --------------------------------------------------------------------------- #
 
+def _read_equity(broker):
+    """Best-effort tradable equity; None if unavailable (dry_run, no address, API err)."""
+    if broker is None:
+        return None
+    try:
+        av = broker.account_value()
+        return av if (av and av > 0) else None
+    except Exception:
+        return None
+
+
+def _shots_card(cfg, equity):
+    """(shots, cost_per_sl, shots_line) for a known-good equity; reused across cards."""
+    cost = cfg.risk_usd * cfg.sl_cost_mult
+    shots = notify.shots_left(equity, cfg.risk_usd, cfg.sl_cost_mult)
+    return shots, cost, notify.fmt_shots(shots, equity, cost)
+
+
 def _notify_exit(cfg, broker, state, reason, exit_px, r, exit_time, today, log):
     """Record the closed trade in the day-ledger and push a Telegram EXIT card.
 
@@ -550,22 +568,25 @@ def _notify_exit(cfg, broker, state, reason, exit_px, r, exit_time, today, log):
     net_r = net_pnl / actual_risk if actual_risk else 0.0
     deviation = ((net_r - model_r) / abs(model_r) * 100.0) if model_r else 0.0
 
-    pct = None
-    if broker is not None:
-        try:
-            av = broker.account_value()
-            if av and av > 0:
-                pct = net_pnl / av * 100.0
-        except Exception:
-            pass
+    av = _read_equity(broker)
+    pct = (net_pnl / av * 100.0) if av else None
     try:
         dur_h = (pd.Timestamp(exit_time) - pd.Timestamp(state.entry_time)).total_seconds() / 3600
     except Exception:
         dur_h = 0.0
 
-    notify.send_telegram(notify.fmt_exit(
+    msg = notify.fmt_exit(
         reason, exit_px, model_r, net_r, net_pnl, pct, fees, deviation, dur_h,
-        led.realized_r))
+        led.realized_r)
+    shots = cost = None
+    if av:
+        shots, cost, shots_line = _shots_card(cfg, av)
+        msg += "\n" + shots_line
+    notify.send_telegram(msg)
+
+    # "Shots left in the chamber" low-ammo warning — top up before the account runs dry.
+    if shots is not None and shots <= cfg.low_ammo_shots:
+        notify.send_telegram(notify.fmt_low_ammo(shots, av, cost))
     return led
 
 
@@ -612,7 +633,7 @@ def _save_status(cfg, data: dict):
         pass
 
 
-def _notify_status(cfg, ctx, i, m30, t, log):
+def _notify_status(cfg, ctx, i, m30, t, log, broker=None):
     """
     Flat-state notifications.
 
@@ -648,7 +669,15 @@ def _notify_status(cfg, ctx, i, m30, t, log):
             data.get("stage"), data.get("hb_day"), stage, today)
         _save_status(cfg, {**data, "stage": stage, "hb_day": today})
         if send_hb:
-            notify.send_telegram(notify.fmt_heartbeat(h4, h1, m30b))
+            hb = notify.fmt_heartbeat(h4, h1, m30b)
+            av = _read_equity(broker)
+            if av:
+                shots, cost, shots_line = _shots_card(cfg, av)
+                notify.send_telegram(hb + "\n" + shots_line)
+                if shots <= cfg.low_ammo_shots:
+                    notify.send_telegram(notify.fmt_low_ammo(shots, av, cost))
+            else:
+                notify.send_telegram(hb)
         if send_stage:
             notify.send_telegram(notify.fmt_stage(stage, h4, h1, m30b))
         return
