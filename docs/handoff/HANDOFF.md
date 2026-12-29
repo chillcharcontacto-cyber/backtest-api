@@ -1,6 +1,32 @@
 # Handoff
 
-## Last Session Summary — EMS V3 backtested on GOLD (edge generalizes) + live drawdown noted
+## Last Session Summary — new trading wallet, $90 risk, "shots left" alert, render.yaml protected (2026-12-29)
+
+**Shipped to `main` and live** (🚀 card at 17:17 read `testnet=False dry_run=False risk $90.0`).
+
+- **"SHOTS LEFT IN THE CHAMBER" alert (`210fbda`).** `floor(equity / (risk_usd * sl_cost_mult))`,
+  shown on every EXIT card and in the daily heartbeat (heartbeat is sent only while flat), plus a
+  🔫 LOW AMMO card when shots <= threshold. User set `EMS_LOW_AMMO_SHOTS=5` in Render (code default
+  3); `EMS_SL_COST_MULT` default 1.10, so ~$99 per SL and LOW AMMO below $594. Monitoring only.
+  Not yet seen on a real card. Why: only part of the capital sits on the bot account; the rest is
+  USDC on Ethereum in MetaMask and takes minutes to move.
+- **render.yaml can no longer reset the live bot (`45e31a6`, `e4078cf`).** `HL_TESTNET`,
+  `EMS_DRY_RUN`, `EMS_RISK_USD` and `EMS_STATE_PATH` are now `sync: false`. User also set
+  Blueprint **Auto Sync = No**. Do not press Manual sync: other hand-changed keys could be reset.
+- **Trading wallet switched (2026-12-23).** New master account + new agent, set through
+  `HL_MASTER_ADDRESS` / `HL_AGENT_KEY`; booted `OK_FLAT`. New address is not recorded here (only in
+  Render). `0x18ce…6964` below is the OLD wallet. Agent expiry reminder is on the user's Google
+  Calendar for 2027-06-14 (assumes 180 days from 2026-12-23; real "Valid Until" not confirmed).
+- **Risk raised $6 → $90/trade by the user.** The kill switch is still 10 losses/day, so the
+  worst-case day is now about −$900 plus fees.
+
+**Euphrates:** 4 fills on 2026-10-27 (two longs of 0.00016 BTC, closed within 1-6 min) while H4 was
+bearish, so they do not match a V3 signal. Probably manual/setup tests, NOT confirmed. User chose
+not to pursue it.
+
+---
+
+## Previous Session Summary — EMS V3 backtested on GOLD (edge generalizes) + live drawdown noted
 
 **No repo code changes (a scratchpad backtest + a live read).**
 
@@ -33,7 +59,7 @@ resolved (waiting on his Render logs since ~09-04). Account funded ($332) + lice
 
 ---
 
-## Previous Session Summary — winning-model CSV through today + partner #1 (Euphrates) troubleshooting
+## Earlier Session Summary — winning-model CSV through today + partner #1 (Euphrates) troubleshooting
 
 **No code changes. A backtest export + a live-onboarding debug (in progress).**
 
@@ -247,11 +273,9 @@ SL, not `risk_usd`. Redeploy is safe (stop rests on the exchange through the res
 Since the ops_kit session (~07-21): the bot kept trading unattended — 08-07→08-10 long
 (−$1.47), then the 08-19 long above. Running clean.
 
-⚠️ **`render.yaml` intentionally holds SAFE DEFAULTS (testnet=true, dry_run=true,
-risk=20), NOT the live values.** The live mainnet config (testnet=false, dry_run=false,
-risk=6, state=/data/ems_mainnet_state.json) lives ONLY in the Render dashboard. Do **not**
-"fix" render.yaml to the live values — a fresh blueprint sync is meant to come up safe. If
-you ever re-sync the blueprint, re-apply the mainnet dashboard overrides afterward.
+⚠️ **Superseded 2026-12-29:** `render.yaml` no longer carries values for testnet, dry-run, risk or
+state path; they are `sync: false` and live ONLY in the Render dashboard. Do not put `value:` lines
+back. Unset still means safe (testnet, dry-run, $20).
 
 ---
 
@@ -495,6 +519,9 @@ healthcheck `https://hc-ping.com/27d79596-d668-44e4-b8c8-991f6912ee9c`.
 
 ## Currently Working On
 
+**2026-12-29: nothing mid-flight.** Bot live on the NEW wallet at **$90/trade**, kill 10 losses/day,
+LOW AMMO at 5 shots. The wallet, equity, agent and $6-risk figures below are from the old wallet.
+
 **LIVE ON MAINNET (real money) — running unattended, one big trade open.** Render worker
 `ems-live-bot`: `HL_TESTNET=false`, `EMS_DRY_RUN=false`, **risk $6/trade** (raised from $3
 this session), kill 10 losses/day (= −$60/day max), `EMS_STATE_PATH=/data/ems_mainnet_state.json`.
@@ -587,9 +614,16 @@ entry-timing fix, Unified-Account spot-as-perp-margin (verified — no transfer 
 
 ## Next Steps — bot is LIVE on mainnet and settled; work is now analysis + reporting
 
+**From 2026-12-29:**
+- Confirm the shots line on the next real EXIT card or heartbeat.
+- Ask the user whether 10 losses/day (about −$900 at $90 risk) is still the kill switch they want.
+- Get the agent's real "Valid Until" date and fix the calendar reminder if it differs.
+- The Blueprint page now lists `backtest-api` as deployed, although notes below say it never was.
+  Check whether it is needed.
+
 Deploy/arm/mainnet steps are all DONE. Nothing is blocking; the bot runs unattended.
 
-🔧 **STILL OPEN (3 weeks) — debug partner #1 Euphrates (no cards / no trades; 0 fills as of
+🔧 **PARKED by user (see 2026-12-29 summary; he has since had 4 fills) — debug partner #1 Euphrates (no cards / no trades; 0 fills as of
 09-26).** My side is verified (account funded ~$332, license active + bound = 200, 0 orders ever).
 "No cards at all" = his Render worker isn't running/crashed OR Telegram is misconfigured (NOT
 no-signal — a running bot always sends 🚀 + a daily heartbeat). **Get his Render Logs** (fast path:
@@ -648,6 +682,6 @@ so this needs a new data path in the EMS stack.
    switch + a persistent disk. If `ops_kit/` itself needs a fix, patch it here (canonical)
    and the user re-copies. Don't do swing-bot's integration from this session.
 
-Verify after any redeploy: 🚀 card reads `testnet=False dry_run=False risk $6.0` and
+Verify after any redeploy: 🚀 card reads `testnet=False dry_run=False risk $90.0` and
 `kill 10 losses/day`; step/heartbeat cards have real data (no TICK ERROR).
-Re-authorize the mainnet agent before its ~180-day expiry (authorized 2026-07-13).
+Re-authorize the mainnet agent before its ~180-day expiry (new agent, authorized 2026-12-23).

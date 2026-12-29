@@ -4,6 +4,31 @@ A running list of architectural and product decisions, newest first.
 
 ---
 
+## 2026-12-29
+
+**Live-critical settings are `sync: false` in render.yaml (supersedes "render.yaml holds SAFE
+DEFAULTS").** Testnet, dry-run, risk and state path now exist only in the Render dashboard, and
+Blueprint Auto Sync is off. The old safe values protected a fresh deploy but could reset the running
+bot on a sync; a state-path reset with a position open would lose its stop/entry record. A fresh
+deploy still comes up safe because the code defaults are testnet + dry-run, but it needs
+`EMS_STATE_PATH` set under `/data`.
+
+**"Shots left" counts stop-losses to ~$0 and ignores margin; the threshold compensates.** Cost per
+SL = risk × 1.10 (user's fee/deviation estimate). Low equity can shrink trades (RISK RESIZED) before
+the balance runs out, so the live threshold is 5, not the default 3.
+
+## 2026-12-23
+
+**Switching the trading wallet needs a new agent, not just a new address.** An HL agent key only
+works for the account that authorized it. Switch while flat: authorize an agent on the new account,
+set `HL_MASTER_ADDRESS` + `HL_AGENT_KEY`, deploy, check for `OK_FLAT`.
+
+**Do not trade BTC manually on the bot's account; use a separate account.** HL holds one net position
+per coin, so a bot entry offsets a manual short, `market_close` closes everything, and a restart
+adopts a manual position without a stop record.
+
+---
+
 ## 2026-09-26
 
 **The EMS V3 edge generalizes beyond BTC — validated on GOLD (XAU/USD), 10y**
@@ -202,7 +227,7 @@ read only at entry sizing, so the change applies to the NEXT trade; the open tra
 $3 sizing and exits normally. Applied via dashboard **Save and deploy** (restart to re-read
 the env; no rebuild needed since no code changed).
 
-**`render.yaml` holds SAFE DEFAULTS, not live values — dashboard is the source of truth**
+**`render.yaml` holds SAFE DEFAULTS, not live values — dashboard is the source of truth** *(superseded 2026-12-29)*
 Confirmed/formalized the deploy pattern: the blueprint ships `HL_TESTNET=true`,
 `EMS_DRY_RUN=true`, `EMS_RISK_USD=20` on purpose so a fresh blueprint deploy comes up SAFE
 (testnet, no orders). The live mainnet config (testnet=false, dry_run=false, risk=6, mainnet
