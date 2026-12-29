@@ -25,11 +25,11 @@ services:
       - key: PYTHONUNBUFFERED
         value: "1"                # stream print() to Render logs live (no buffering)
       - key: HL_TESTNET
-        value: "true"             # flip to "false" only for mainnet
+        sync: false               # live value set in dashboard (unset = testnet)
       - key: EMS_DRY_RUN
-        value: "true"             # SAFE: compute+log, no orders. Flip to "false" to ARM.
+        sync: false               # live value set in dashboard (unset = dry run, no orders)
       - key: EMS_RISK_USD
-        value: "20"
+        sync: false               # live value set in dashboard (unset = $20)
       - key: EMS_MAX_DAILY_LOSSES
         value: "10"               # halt after 10 losing trades in a UTC day
       - key: EMS_MAX_DAILY_LOSS_R
