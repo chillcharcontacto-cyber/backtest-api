@@ -1,6 +1,21 @@
 # Handoff
 
-## Last Session Summary — new trading wallet, $90 risk, "shots left" alert, render.yaml protected (2026-12-29)
+## Last Session Summary — shots alert confirmed live, no balance floor (2026-12-31)
+
+**No code changes.** The daily heartbeat and LOW AMMO card both arrived on Telegram at 01:30
+(5 shots, equity $549, ~$99 per SL; H4/H1/M30 all bull, flat, waiting for an entry). The shots line
+is confirmed on the heartbeat; the EXIT card is still unseen.
+
+User asked whether the bot trades until zero: effectively yes. Trades shrink (RISK RESIZED) when
+margin no longer fits full risk, and the only automatic brake is 10 losses/day. A "stop at $X"
+balance floor was offered and **declined**.
+
+**In progress:** nothing. **Next steps:** none required; top up above $594 to clear LOW AMMO.
+Optional: reconcile live results against the backtest.
+
+---
+
+## Previous Session Summary — new trading wallet, $90 risk, "shots left" alert, render.yaml protected (2026-12-29)
 
 **Shipped to `main` and live** (🚀 card at 17:17 read `testnet=False dry_run=False risk $90.0`).
 
@@ -8,7 +23,7 @@
   shown on every EXIT card and in the daily heartbeat (heartbeat is sent only while flat), plus a
   🔫 LOW AMMO card when shots <= threshold. User set `EMS_LOW_AMMO_SHOTS=5` in Render (code default
   3); `EMS_SL_COST_MULT` default 1.10, so ~$99 per SL and LOW AMMO below $594. Monitoring only.
-  Not yet seen on a real card. Why: only part of the capital sits on the bot account; the rest is
+  Seen live on the heartbeat 2026-12-31. Why: only part of the capital sits on the bot account; the rest is
   USDC on Ethereum in MetaMask and takes minutes to move.
 - **render.yaml can no longer reset the live bot (`45e31a6`, `e4078cf`).** `HL_TESTNET`,
   `EMS_DRY_RUN`, `EMS_RISK_USD` and `EMS_STATE_PATH` are now `sync: false`. User also set
@@ -26,7 +41,7 @@ not to pursue it.
 
 ---
 
-## Previous Session Summary — EMS V3 backtested on GOLD (edge generalizes) + live drawdown noted
+## Earlier Session Summary — EMS V3 backtested on GOLD (edge generalizes) + live drawdown noted
 
 **No repo code changes (a scratchpad backtest + a live read).**
 

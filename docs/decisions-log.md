@@ -4,6 +4,12 @@ A running list of architectural and product decisions, newest first.
 
 ---
 
+## 2026-12-31
+
+**No balance floor on the live bot.** User was offered a "no new entries below $X" stop and declined.
+The bot keeps trading as the balance falls, with resized trades; protection is the LOW AMMO alert,
+manual top-ups and the 10 losses/day kill switch.
+
 ## 2026-12-29
 
 **Live-critical settings are `sync: false` in render.yaml (supersedes "render.yaml holds SAFE
