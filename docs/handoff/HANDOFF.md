@@ -1,6 +1,22 @@
 # Handoff
 
-## Last Session Summary — shots alert confirmed live, no balance floor (2026-12-31)
+## Last Session Summary — trading wallet switched again (2026-12-31, evening)
+
+**No code changes.** `ems-live-bot` moved to a third trading account (~$602 USDC, flat, unified
+account), via `HL_MASTER_ADDRESS` / `HL_AGENT_KEY` in Render. The address is only in Render.
+
+- 🚀 card at 20:35: `testnet=False dry_run=False risk $90.0`.
+- New agent key confirmed working: on boot the bot set BTC to isolated 3x on the new account
+  (read from Hyperliquid; an untouched account shows cross 20x).
+- `HL_MASTER_ADDRESS` was checked by the user in Render, not independently. Boot logs not reviewed.
+- Agent `emsbot` expires 2027-06-29 (read from Hyperliquid). Calendar reminder moved to 2027-06-22.
+
+**In progress:** nothing. **Next step:** the next 😴 heartbeat should show ~$602 and 6 shots. If it
+shows the old wallet's balance, `HL_MASTER_ADDRESS` is wrong.
+
+---
+
+## Previous Session Summary — shots alert confirmed live, no balance floor (2026-12-31)
 
 **No code changes.** The daily heartbeat and LOW AMMO card both arrived on Telegram at 01:30
 (5 shots, equity $549, ~$99 per SL; H4/H1/M30 all bull, flat, waiting for an entry). The shots line
@@ -15,7 +31,7 @@ Optional: reconcile live results against the backtest.
 
 ---
 
-## Previous Session Summary — new trading wallet, $90 risk, "shots left" alert, render.yaml protected (2026-12-29)
+## Earlier Session Summary — new trading wallet, $90 risk, "shots left" alert, render.yaml protected (2026-12-29)
 
 **Shipped to `main` and live** (🚀 card at 17:17 read `testnet=False dry_run=False risk $90.0`).
 
@@ -630,7 +646,7 @@ entry-timing fix, Unified-Account spot-as-perp-margin (verified — no transfer 
 ## Next Steps — bot is LIVE on mainnet and settled; work is now analysis + reporting
 
 **From 2026-12-29:**
-- Confirm the shots line on the next real EXIT card or heartbeat.
+- Confirm the shots line on the next real EXIT card (heartbeat confirmed 2026-12-31).
 - Ask the user whether 10 losses/day (about −$900 at $90 risk) is still the kill switch they want.
 - Get the agent's real "Valid Until" date and fix the calendar reminder if it differs.
 - The Blueprint page now lists `backtest-api` as deployed, although notes below say it never was.
